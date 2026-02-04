@@ -8,7 +8,6 @@ import {
   SearchResultTypes,
 } from 'kazagumo';
 import { RequestManager } from './RequestManager';
-import undici from 'undici';
 
 const REGEX = /(?:https:\/\/open\.spotify\.com\/|spotify:)(?:.+)?(track|playlist|album|artist)[\/:]([A-Za-z0-9]+)/;
 const SHORT_REGEX = /(?:https:\/\/spotify\.link)\/([A-Za-z0-9]+)/;
@@ -42,7 +41,6 @@ export class KazagumoPlugin extends Plugin {
   private _search: ((query: string, options?: KazagumoSearchOptions) => Promise<KazagumoSearchResult>) | null;
   private token: string = '';
   private kazagumo: Kazagumo | null;
-  private undici = undici;
   private triesLeft = 2;
 
   private readonly methods: Record<string, (id: string, requester: unknown) => Promise<Result>>;
@@ -80,8 +78,8 @@ export class KazagumoPlugin extends Plugin {
     const isUrl = /^https?:\/\//.test(query);
 
     if (SHORT_REGEX.test(query)) {
-      const res = await this.undici.request(query, { method: 'HEAD' });
-      query = String(res.headers.location);
+      const res = await fetch(query, { method: 'HEAD' });
+      query = String(res.headers.get('location'));
     }
     (REGEX.exec(query) || []).map((_, i) => (i === 1 ? (type = _) : i === 2 ? (id = _) : null));
     if (ISRC_REGEX.test(query)) {
@@ -159,7 +157,7 @@ export class KazagumoPlugin extends Plugin {
       let next = album.tracks.next;
       let page = 1;
 
-      while (next && (!this.options.playlistPageLimit ? true : page < this.options.playlistPageLimit ?? 1)) {
+      while (next && (!this.options.playlistPageLimit ? true : page < (this.options.playlistPageLimit ?? 1))) {
         const nextTracks = await this.requestManager.makeRequest<PlaylistTracks>(next ?? '', true);
         page++;
         if (nextTracks.items.length) {
@@ -202,7 +200,7 @@ export class KazagumoPlugin extends Plugin {
     if (playlist && tracks.length) {
       let next = playlist.tracks.next;
       let page = 1;
-      while (next && (!this.options.playlistPageLimit ? true : page < this.options.playlistPageLimit ?? 1)) {
+      while (next && (!this.options.playlistPageLimit ? true : page < (this.options.playlistPageLimit ?? 1))) {
         const nextTracks = await this.requestManager.makeRequest<PlaylistTracks>(next ?? '', true);
         page++;
         if (nextTracks.items.length) {
