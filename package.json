@@ -1,12 +1,15 @@
 {
   "name": "kazagumo-spotify",
-  "version": "2.1.1",
+  "version": "3.0.0",
   "description": "A spotify module for kazagumo",
   "main": "dist/Index.js",
   "types": "dist/Index.d.ts",
   "files": [
     "dist/**/*"
   ],
+  "engines": {
+    "node": ">=21.0.0"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc",
